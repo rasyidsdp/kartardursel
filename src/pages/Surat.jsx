@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react'
+import { supabase } from '../lib/supabase'
 
 /* ── SVG flat icons ── */
 const IconDocument = () => (
@@ -141,15 +142,36 @@ export default function Surat() {
   const [form, setForm] = useState({ nama: '', nik: '', jenis: '', keterangan: '', noHp: '' })
   const [files, setFiles] = useState({ ktp: null, kk: null, pengantar: null, pendukung: null })
   const [submitted, setSubmitted] = useState(false)
+  const [isSubmitting, setIsSubmitting] = useState(false)
 
   const handleFileChange = (key, file) => {
     setFiles(prev => ({ ...prev, [key]: file }))
   }
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault()
     if (!form.nama || !form.nik || !form.jenis) return
-    setSubmitted(true)
+    setIsSubmitting(true)
+
+    const payload = {
+      nama: form.nama,
+      nik: form.nik,
+      no_hp: form.noHp || '',
+      jenis: form.jenis,
+      keterangan: form.keterangan || '',
+      status: 'menunggu',
+    }
+
+    const { error } = await supabase.from('surat').insert([payload])
+    setIsSubmitting(false)
+
+    if (!error) {
+      setSubmitted(true)
+      setForm({ nama: '', nik: '', jenis: '', keterangan: '', noHp: '' })
+      setFiles({ ktp: null, kk: null, pengantar: null, pendukung: null })
+    } else {
+      alert('Terjadi kesalahan saat mengirim pengajuan surat: ' + error.message)
+    }
   }
 
   if (submitted) {
@@ -267,8 +289,8 @@ export default function Surat() {
                 style={{ resize: 'none', fontFamily: 'inherit', overflow: 'hidden' }}
               />
             </div>
-            <button type="submit" className="btn-primary" style={{ justifyContent: 'center' }}>
-              Kirim Pengajuan
+            <button type="submit" className="btn-primary" style={{ justifyContent: 'center' }} disabled={isSubmitting}>
+              {isSubmitting ? 'Mengirim...' : 'Kirim Pengajuan'}
             </button>
           </form>
 
