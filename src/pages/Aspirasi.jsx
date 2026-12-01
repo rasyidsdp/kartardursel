@@ -68,7 +68,7 @@ export default function Aspirasi() {
       setForm({ nama: '', rw: '', no_hp: '', kategori: '', judul: '', isi: '', anonim: false })
       fetchRecent()
     } else {
-      alert('Terjadi kesalahan saat mengirim aspirasi.')
+      alert('Terjadi kesalahan saat mengirim aspirasi: ' + error.message)
     }
   }
 
